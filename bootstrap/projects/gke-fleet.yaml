@@ -9,6 +9,9 @@ metadata:
   name: gke-fleet
 spec:
   email: gke-fleet-sa@plural.sh
+  tokenSecretRef:
+    name: gke-fleet-sa-token
+    namespace: gke-fleet
 ---
 apiVersion: deployments.plural.sh/v1alpha1
 kind: Project
@@ -30,12 +33,6 @@ metadata:
 spec:
   namespaces:
   - gke-fleet
-  # The namespace is reconciled as the fleet's service account without a token: the controller exchanges its own
-  # service account token for one of the user's, through a FederatedCredential it creates for the service account
-  # it runs as. These name that account, as the console chart installs it.
-  federation:
-    user: gke-fleet-sa@plural.sh
-    kubernetes:
-      cluster: mgmt
-      namespace: plrl-console
-      serviceAccount: console-operator-controller-manager
+  secretRef:
+    name: gke-fleet-sa-token
+    namespace: gke-fleet
