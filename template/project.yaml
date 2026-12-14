@@ -9,9 +9,6 @@ metadata:
   name: {{ context.fleetName }}
 spec:
   email: {{ context.fleetName }}-sa@plural.sh
-  tokenSecretRef:
-    name: {{ context.fleetName }}-sa-token
-    namespace: {{ context.fleetName }}
 ---
 apiVersion: deployments.plural.sh/v1alpha1
 kind: Project
@@ -33,6 +30,12 @@ metadata:
 spec:
   namespaces:
   - {{ context.fleetName }}
-  secretRef:
-    name: {{ context.fleetName }}-sa-token
-    namespace: {{ context.fleetName }}
+  # The namespace is reconciled as the fleet's service account without a token: the controller exchanges its own
+  # service account token for one of the user's, through a FederatedCredential it creates for the service account
+  # it runs as. These name that account, as the console chart installs it.
+  federation:
+    user: {{ context.fleetName }}-sa@plural.sh
+    kubernetes:
+      cluster: mgmt
+      namespace: plrl-console
+      serviceAccount: console-operator-controller-manager
