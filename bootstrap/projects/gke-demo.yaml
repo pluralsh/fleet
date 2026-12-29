@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gke-demo
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: gke-demo
+spec:
+  email: gke-demo-sa@plural.sh
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: Project
+metadata:
+  name: gke-demo
+  # annotations:
+  #   config.kubernetes.io/depends-on: deployments.plural.sh/ServiceAccount/gke-demo
+spec:
+  name: gke-demo
+  description: Resources for managing the gke-demo fleet
+  bindings:
+    write:
+    - userEmail: gke-demo-sa@plural.sh
+---
+apiVersion: deployments.plural.sh/v1alpha1
+kind: NamespaceCredentials
+metadata:
+  name: gke-demo
+spec:
+  namespaces:
+  - gke-demo
+  # The namespace is reconciled as the fleet's service account without a token: the controller exchanges its own
+  # service account token for one of the user's, through a FederatedCredential it creates for the service account
+  # it runs as. These name that account, as the console chart installs it.
+  federation:
+    user: gke-demo-sa@plural.sh
+    kubernetes:
+      cluster: mgmt
+      namespace: plrl-console
+      serviceAccount: console-operator-controller-manager
